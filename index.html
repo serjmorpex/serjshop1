@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>dropshipping.ua — Telegram Магазин</title>
+<title>Корисні Знахідки — Магазин</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -15,10 +15,10 @@
 <body class="pb-24">
 <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
   <div>
-    <h1 id="shopTitle" class="font-bold text-base leading-tight">dropshipping.ua</h1>
+    <h1 class="font-bold text-base leading-tight">Корисні Знахідки</h1>
     <p id="shopSub" class="text-xs text-slate-500">Завантаження каталогу...</p>
   </div>
-  <span class="text-xs font-semibold px-2 py-1 rounded-lg bg-sky-100 text-sky-700">Telegram</span>
+  <span class="text-xs font-semibold px-2 py-1 rounded-lg bg-sky-100 text-sky-700">Магазин</span>
 </header>
 
 <main class="max-w-3xl mx-auto p-3 space-y-3">
@@ -42,7 +42,8 @@
       <input id="fName" required placeholder="Ім'я та прізвище" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
       <input id="fPhone" required type="tel" placeholder="+380..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
       <input id="fCity" required placeholder="Місто та відділення Нової Пошти" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm">
-      <button type="submit" class="w-full h-11 rounded-xl bg-[#2481cc] text-white font-semibold text-sm">Оформити тестове замовлення</button>
+      <button id="submitBtn" type="submit" class="w-full h-11 rounded-xl bg-[#2481cc] text-white font-semibold text-sm disabled:opacity-60">Оформити замовлення</button>
+      <p class="text-[11px] text-center text-slate-400">Оплата після підтвердження менеджером у чаті</p>
     </form>
   </div>
 </main>
@@ -54,22 +55,43 @@
   </button>
 </div>
 
+<div id="prodModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if(event.target===this)closeProd()">
+  <div class="bg-white w-full sm:max-w-md max-h-[88vh] rounded-t-3xl sm:rounded-3xl overflow-hidden flex flex-col">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+      <span id="pmCode" class="text-xs text-slate-500 font-medium"></span>
+      <button onclick="closeProd()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+    </div>
+    <div class="overflow-y-auto p-4 space-y-3 flex-1">
+      <img id="pmPic" src="" alt="" class="w-full max-h-64 object-contain rounded-2xl bg-slate-50">
+      <h3 id="pmName" class="font-bold text-base leading-snug"></h3>
+      <p id="pmPrice" class="text-xl font-extrabold text-sky-600"></p>
+      <p id="pmDesc" class="text-xs text-slate-600 leading-relaxed whitespace-pre-line"></p>
+    </div>
+    <div class="p-3 border-t border-slate-100">
+      <button id="pmBtn" class="w-full h-11 rounded-xl bg-[#2481cc] text-white font-semibold text-sm">Додати в кошик</button>
+    </div>
+  </div>
+</div>
+
 <div id="doneModal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
   <div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-3 text-center">
-    <h3 class="font-bold text-lg">Заявку оформлено</h3>
+    <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl">✓</div>
+    <h3 class="font-bold text-lg">Замовлення прийнято!</h3>
     <p id="doneText" class="text-xs text-slate-600"></p>
-    <button onclick="document.getElementById('doneModal').classList.add('hidden');setTab('catalog')" class="w-full h-10 rounded-xl bg-[#2481cc] text-white font-semibold text-sm">Добре</button>
+    <p class="text-[11px] text-slate-400">Найближчим часом ми зв’яжемося з вами для підтвердження.</p>
+    <button onclick="document.getElementById('doneModal').classList.add('hidden');setTab('catalog')" class="w-full h-10 rounded-xl bg-[#2481cc] text-white font-semibold text-sm">До каталогу</button>
   </div>
 </div>
 
 <script>
+const ORDER_URL = 'https://script.google.com/macros/s/AKfycbwn9VXGJx_GWINUt4GkHJPKjKt2VdnMff3xkA-w7KdnJiEbvsgDD35Dr8ipqKhtalgL/exec';
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 const DEMO = [
-  {id:'1458536',name:'Дитячий набір столових приборів Disney Minnie Mouse',price:601.40,cat:'Дитячий посуд',code:'0-002',pic:'https://images.prom.ua/6888672610_detskij-nabor-stolovyh.jpg'},
-  {id:'1458539',name:'Новорічний свічник-ліхтар «Казковий поїзд Санти»',price:1455.00,cat:'Новорічні прикраси',code:'0-004',pic:'https://images.prom.ua/7708820887_novogodnij-podsvechnik-fonar-skazochnyj.jpg'},
-  {id:'1458556',name:'Електричний шейкер для спортивного харчування 500 мл',price:1600.50,cat:'Шейкери',code:'0-069',pic:'https://images.prom.ua/7850833046_elektricheskij-shejker-dlya.jpg'}
+  {id:'1458536',name:'Дитячий набір столових приборів Disney Minnie Mouse',price:601.40,cat:'Дитячий посуд',code:'0-002',pic:'https://images.prom.ua/6888672610_detskij-nabor-stolovyh.jpg',desc:''},
+  {id:'1458539',name:'Новорічний свічник-ліхтар «Казковий поїзд Санти»',price:1455.00,cat:'Новорічні прикраси',code:'0-004',pic:'https://images.prom.ua/7708820887_novogodnij-podsvechnik-fonar-skazochnyj.jpg',desc:''},
+  {id:'1458556',name:'Електричний шейкер для спортивного харчування 500 мл',price:1600.50,cat:'Шейкери',code:'0-069',pic:'https://images.prom.ua/7850833046_elektricheskij-shejker-dlya.jpg',desc:''}
 ];
 let items = DEMO, cat = 'Усі', cart = {};
 const fmt = n => Number(n||0).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,' ') + ' ₴';
@@ -85,6 +107,19 @@ function countCart() { return Object.values(cart).reduce((a,b)=>a+b,0); }
 function totalCart() { return Object.entries(cart).reduce((s,[id,q])=>{ const p=items.find(x=>x.id===id); return s+(p?p.price*q:0); },0); }
 function add(id, d) { cart[id]=(cart[id]||0)+d; if(cart[id]<=0) delete cart[id]; render(); }
 
+function openProd(id) {
+  const p = items.find(x=>x.id===id);
+  if (!p) return;
+  pmCode.textContent = 'Артикул: ' + p.code;
+  pmPic.src = p.pic || '';
+  pmName.textContent = p.name;
+  pmPrice.textContent = fmt(p.price);
+  pmDesc.textContent = p.desc || 'Опис уточнюється у менеджера.';
+  pmBtn.onclick = () => { add(p.id, 1); closeProd(); };
+  prodModal.classList.remove('hidden');
+}
+function closeProd() { prodModal.classList.add('hidden'); }
+
 function render() {
   const cats = ['Усі', ...new Set(items.map(i=>i.cat).filter(Boolean))];
   document.getElementById('cats').innerHTML = cats.map(c=>
@@ -96,9 +131,9 @@ function render() {
   document.getElementById('grid').innerHTML = list.map(p=>{
     const qty = cart[p.id]||0;
     return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col">
-      <img src="${esc(p.pic)}" alt="" class="w-full aspect-square object-cover bg-slate-100" onerror="this.style.opacity=0.2">
+      <img src="${esc(p.pic)}" alt="" onclick="openProd('${esc(p.id)}')" class="w-full aspect-square object-cover bg-slate-100 cursor-pointer" onerror="this.style.opacity=0.2">
       <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
-        <div>
+        <div onclick="openProd('${esc(p.id)}')" class="cursor-pointer">
           <p class="text-xs font-medium line-clamp-2">${esc(p.name)}</p>
           <p class="text-[10px] text-slate-400 mt-0.5">Арт: ${esc(p.code)}</p>
         </div>
@@ -139,18 +174,29 @@ function renderCart() {
 }
 
 document.getElementById('q').oninput = render;
-document.getElementById('orderForm').onsubmit = e => {
+document.getElementById('orderForm').onsubmit = async e => {
   e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Відправляємо...';
   const payload = {
     orderId: 'TG-' + Math.floor(100000 + Math.random()*900000),
     total: Number(totalCart().toFixed(2)),
     customer: {name:fName.value.trim(), phone:fPhone.value.trim(), city:fCity.value.trim()},
-    items: Object.entries(cart).map(([id,q])=>{const p=items.find(x=>x.id===id); return {id,name:p.name,price:p.price,qty:q};})
+    items: Object.entries(cart).map(([id,q])=>{const p=items.find(x=>x.id===id); return {id,code:p.code,name:p.name,price:p.price,qty:q};})
   };
-  if (tg && tg.sendData) { try { tg.sendData(JSON.stringify(payload)); } catch(err){} }
+  try {
+    await fetch(ORDER_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {'Content-Type': 'text/plain;charset=utf-8'},
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {}
   document.getElementById('doneText').textContent = `№ ${payload.orderId} на суму ${fmt(payload.total)}`;
   document.getElementById('doneModal').classList.remove('hidden');
-  cart = {}; e.target.reset(); render();
+  cart = {}; e.target.reset();
+  btn.disabled = false; btn.textContent = 'Оформити замовлення';
+  render();
 };
 
 async function loadFeed() {
@@ -162,13 +208,15 @@ async function loadFeed() {
     doc.querySelectorAll('categories>category').forEach(c=>{cats[c.getAttribute('id')]=c.textContent.trim();});
     const parsed = [];
     doc.querySelectorAll('offers>offer').forEach(o=>{
+      const rawDesc = (o.querySelector('description_ua')||o.querySelector('description'))?.textContent||'';
       parsed.push({
         id: o.getAttribute('id'),
         name: (o.querySelector('name_ua')||o.querySelector('name'))?.textContent?.trim() || 'Товар',
         price: parseFloat((o.querySelector('price')?.textContent||'0').replace(',','.'))||0,
         cat: cats[o.querySelector('categoryId')?.textContent?.trim()] || 'Інше',
         code: o.querySelector('vendorCode')?.textContent?.trim() || o.getAttribute('id'),
-        pic: o.querySelector('picture')?.textContent?.trim() || ''
+        pic: o.querySelector('picture')?.textContent?.trim() || '',
+        desc: rawDesc.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,800)
       });
     });
     if (parsed.length) {
@@ -177,7 +225,7 @@ async function loadFeed() {
       render(); return;
     }
   } catch(e) {}
-  document.getElementById('shopSub').textContent = `${items.length} демо-товарів (додайте feed.xml)`;
+  document.getElementById('shopSub').textContent = `${items.length} демо-товарів`;
   render();
 }
 loadFeed();
