@@ -110,7 +110,7 @@ function add(id, d) { cart[id]=(cart[id]||0)+d; if(cart[id]<=0) delete cart[id];
 function openProd(id) {
   const p = items.find(x=>x.id===id);
   if (!p) return;
-  pmCode.textContent = 'Артикул: ' + p.code;
+  pmCode.textContent = 'Артикул: ' + p.code + ' | ID: ' + p.id;
   pmPic.src = p.pic || '';
   pmName.textContent = p.name;
   pmPrice.textContent = fmt(p.price);
@@ -126,7 +126,7 @@ function render() {
     `<button onclick="cat='${esc(c)}';render()" class="shrink-0 h-8 px-3 rounded-full text-xs font-semibold ${cat===c?'bg-[#2481cc] text-white':'bg-white border border-slate-200'}">${esc(c)}</button>`
   ).join('');
   const q = document.getElementById('q').value.trim().toLowerCase();
-  const list = items.filter(i => (cat==='Усі'||i.cat===cat) && (!q || (i.name+' '+i.code).toLowerCase().includes(q)));
+  const list = items.filter(i => (cat==='Усі'||i.cat===cat) && (!q || (i.name+' '+i.code+' '+i.id).toLowerCase().includes(q)));
   document.getElementById('empty').classList.toggle('hidden', list.length>0);
   document.getElementById('grid').innerHTML = list.map(p=>{
     const qty = cart[p.id]||0;
@@ -164,6 +164,7 @@ function renderCart() {
       <img src="${esc(p.pic)}" class="w-12 h-12 rounded-lg object-cover bg-slate-100">
       <div class="flex-1 min-w-0">
         <p class="text-xs font-medium line-clamp-2">${esc(p.name)}</p>
+        <p class="text-[10px] text-slate-400">Арт: ${esc(p.code)}</p>
         <p class="text-xs font-bold text-sky-600">${fmt(p.price*q)}</p>
       </div>
       <div class="flex items-center gap-1 text-xs font-bold">
@@ -182,7 +183,7 @@ document.getElementById('orderForm').onsubmit = async e => {
     orderId: 'TG-' + Math.floor(100000 + Math.random()*900000),
     total: Number(totalCart().toFixed(2)),
     customer: {name:fName.value.trim(), phone:fPhone.value.trim(), city:fCity.value.trim()},
-    items: Object.entries(cart).map(([id,q])=>{const p=items.find(x=>x.id===id); return {id,code:p.code,name:p.name,price:p.price,qty:q};})
+    items: Object.entries(cart).map(([id,q])=>{const p=items.find(x=>x.id===id); return {id,code:p.code,name:p.name,price:p.price,qty:q,pic:p.pic};})
   };
   try {
     await fetch(ORDER_URL, {
