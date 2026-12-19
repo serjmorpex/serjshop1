@@ -235,8 +235,10 @@ async function loadFeed() {
 
 function openStartProduct() {
   const qs = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ''));
   const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
     || qs.get('tgWebAppStartParam')
+    || hash.get('tgWebAppStartParam')
     || qs.get('p')
     || '';
   if (!sp) return;
