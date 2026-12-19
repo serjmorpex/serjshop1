@@ -223,12 +223,28 @@ async function loadFeed() {
     if (parsed.length) {
       items = parsed;
       document.getElementById('shopSub').textContent = `${items.length} товарів • UAH`;
-      render(); return;
+      render();
+      openStartProduct();
+      return;
     }
   } catch(e) {}
   document.getElementById('shopSub').textContent = `${items.length} демо-товарів`;
   render();
+  openStartProduct();
 }
+
+function openStartProduct() {
+  const qs = new URLSearchParams(location.search);
+  const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
+    || qs.get('tgWebAppStartParam')
+    || qs.get('p')
+    || '';
+  if (!sp) return;
+  const targetId = sp.startsWith('p_') ? sp.slice(2) : sp;
+  const found = items.find(x => String(x.id) === String(targetId));
+  if (found) openProd(found.id);
+}
+
 loadFeed();
 </script>
 </body>
